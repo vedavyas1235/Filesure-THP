@@ -146,10 +146,14 @@ export const AiAnalystDrawer: React.FC<AiAnalystDrawerProps> = ({
           onPlaybackEnd: resumeMicIfLive,
         });
       } catch {
-        // Silent automatic fallback to HeyGen REST or browser speech if WS fails
+        // Silent automatic fallback to Vercel /api/tts, HeyGen REST, or browser speech
         try {
           const fallbackEngine: TtsEngine =
-            preferredEngineRef.current === 'inworld-flash' ? 'heygen' : 'browser';
+            preferredEngineRef.current === 'inworld-flash'
+              ? 'inworld-http'
+              : preferredEngineRef.current === 'inworld-http'
+              ? 'browser'
+              : 'browser';
           await voicePlayerRef.current.speak(text, fallbackEngine, {
             onPlaybackEnd: resumeMicIfLive,
           });
@@ -362,7 +366,7 @@ export const AiAnalystDrawer: React.FC<AiAnalystDrawerProps> = ({
 
     preferredEngineRef.current = 'inworld-flash';
     void voicePlayerRef.current?.warmup('inworld-flash').then((ok) => {
-      if (!ok) preferredEngineRef.current = 'browser';
+      if (!ok) preferredEngineRef.current = 'inworld-http';
     });
 
     if (!micMuted && !isSendingRef.current && !isSpeakingRef.current) {

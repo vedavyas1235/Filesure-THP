@@ -3,11 +3,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const headerKey = req.headers['x-openrouter-key'];
-  const apiKey =
-    (typeof headerKey === 'string' && headerKey.trim()) ||
-    process.env.OPENROUTER_API_KEY;
-
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
     return res.status(401).json({
       error: 'OPENROUTER_API_KEY is not configured in environment variables.',
@@ -28,6 +24,8 @@ export default async function handler(req, res) {
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://filesure.in',
+      'X-Title': 'FileSure Company Story Analyst',
     },
     body: JSON.stringify({
       model,

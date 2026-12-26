@@ -1287,3 +1287,73 @@ Active Document: user is viewing tab agent-tab-1 (http://127.0.0.1:4173/, "Compa
 
 ---
 
+## Assistant
+
+Pushed the complete project (`34` files, commit `bb596cf`, excluding `.env`, `node_modules`, and `dist`) to **`https://github.com/vedavyas1235/Filesure-THP.git`** on branch `main`, including a GitHub Pages workflow at [deploy.yml](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/.github/workflows/deploy.yml) and the updated [ai-chat.md](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/ai-chats/ai-chat.md).
+
+### To turn on the live URL
+1. **GitHub Pages** (static storyboard + charts + audit + Test JSON):
+   - Open `https://github.com/vedavyas1235/Filesure-THP/settings/pages`
+   - Under **Build and deployment → Source**, choose **GitHub Actions**
+   - Re-run (or push to `main` to trigger) **Deploy to GitHub Pages**, and your site will go live at `https://vedavyas1235.github.io/Filesure-THP/`.
+   - *(Note: GitHub Pages is static-only, so `/api/chat` won't have a server there.)*
+2. **If you also want the live AI Assistant working on the hosted URL**:
+   - Import `vedavyas1235/Filesure-THP` into **Vercel**, add `OPENROUTER_API_KEY` and `OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free` under **Environment Variables**, and deploy—[api/chat.js](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/api/chat.js) will handle `/api/chat` automatically.
+
+---
+
+## User
+
+<USER_REQUEST>
+Where do I store the API key if I want to put it in GitHub Pages? 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-26T18:39:35+05:30.
+
+The user's current state is as follows:
+Active Document: user is viewing tab agent-tab-1 (http://127.0.0.1:4173/, "Company Story — FileSure Corporate Intelligence") (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant
+
+**You can’t store a private API key safely on GitHub Pages.**
+
+### Why
+GitHub Pages only serves **static HTML/CSS/JavaScript** directly to the user’s browser—there is no backend server. Even if you put the key in **GitHub Actions Secrets** and inject it during `npm run build`, it gets baked into the public JavaScript bundle (`dist/assets/*.js`), where anyone can read it in browser DevTools (and OpenRouter automatically revokes publicly exposed keys).
+
+---
+
+### Your Safe Options
+
+1. **Use Vercel (free) instead of GitHub Pages** *(easiest)*:
+   - Store `OPENROUTER_API_KEY` in **Vercel → Project Settings → Environment Variables**.
+   - [api/chat.js](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/api/chat.js) already runs as a Vercel serverless function on the backend, so the API key stays completely hidden from the browser.
+
+2. **Keep GitHub Pages without the AI key**:
+   - The core FileSure assignment (story, charts, year-by-year timeline, data audit, filing ledger, and `Test JSON` edge cases) is 100% client-side and works natively on GitHub Pages with no API key.
+   - Or, if you want **GitHub Pages + live AI**, you'd host a small backend proxy (e.g., on Cloudflare Workers or Vercel) that holds the key and have the frontend call that proxy URL.
+
+---
+
+## User
+
+<USER_REQUEST>
+Okay let's use Vercel. 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-26T18:40:03+05:30.
+
+The user's current state is as follows:
+Active Document: user is viewing tab agent-tab-1 (http://127.0.0.1:4173/, "Company Story — FileSure Corporate Intelligence") (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant
+
+Added Vercel serverless TTS (`api/tts.js`) + `vercel.json` so both AI Chat and Inworld Voice work securely on Vercel; all 16 tests passed and waiting for `vite build` to complete before pushing to GitHub.
+
+---
+

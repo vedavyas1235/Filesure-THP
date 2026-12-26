@@ -1,4 +1,4 @@
-export type TtsEngine = 'inworld-flash' | 'inworld' | 'heygen' | 'browser';
+export type TtsEngine = 'inworld-flash' | 'inworld-http' | 'inworld' | 'heygen' | 'browser';
 
 export interface TtsTimingResult {
   engine: TtsEngine;
@@ -173,6 +173,14 @@ export class VoiceAssistantPlayer {
 
     if (engine === 'browser') {
       return this.speakBrowser(cleanText, options?.onFirstAudio, options?.onPlaybackEnd);
+    }
+
+    if (engine === 'inworld-http') {
+      return this.speakInworldHttp(
+        cleanText,
+        options?.onFirstAudio,
+        options?.onPlaybackEnd
+      );
     }
 
     if (engine === 'heygen') {
@@ -427,6 +435,44 @@ export class VoiceAssistantPlayer {
       ttfaMs: computedTtfa,
       totalMs,
       audioBytes: totalBytes,
+    };
+  }
+
+  private async speakInworldHttp(
+    text: string,
+    onFirstAudio?: (ttfaMs: number) => void,
+    onPlaybackEnd?: () => void
+  ): Promise<TtsTimingResult> {
+    const t0 = performance.now();
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`TTS HTTP failed (${res.status}): ${errText}`);
+    }
+
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const totalMs = Math.round(performance.now() - t0);
+    onFirstAudio?.(totalMs);
+
+    const blob = new Blob([buf], { type: 'audio/mpeg' });
+    const url = URL.createObjectURL(blob);
+    this.activeObjectUrl = url;
+    const audio = new Audio(url);
+    this.activeAudio = audio;
+    audio.onended = () => onPlaybackEnd?.();
+    audio.onerror = () => onPlaybackEnd?.();
+    await audio.play().catch(() => onPlaybackEnd?.());
+
+    return {
+      engine: 'inworld-http',
+      ttfaMs: totalMs,
+      totalMs,
+      audioBytes: buf.byteLength,
     };
   }
 
