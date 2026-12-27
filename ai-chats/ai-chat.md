@@ -1357,3 +1357,269 @@ Added Vercel serverless TTS (`api/tts.js`) + `vercel.json` so both AI Chat and I
 
 ---
 
+## Assistant
+
+Everything is configured, tested (`16/16` passing, `vite build` green), and pushed to **`https://github.com/vedavyas1235/Filesure-THP`** (commit `249617a`).
+
+### What Was Added for Vercel
+- [vercel.json](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/vercel.json): Configures Vite (`npm run build` → `dist/`) with Vercel Serverless Functions under `api/`.
+- [api/chat.js](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/api/chat.js): Server-side proxy for `POST /api/chat` reading `OPENROUTER_API_KEY` safely from Vercel Environment Variables.
+- [api/tts.js](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/api/tts.js) + [voicePlayer.ts](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/src/utils/voicePlayer.ts) + [AiAnalystDrawer.tsx](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/src/components/AiAnalystDrawer.tsx): Since Vercel Serverless Functions don't host persistent WebSocket servers, Voice Mode automatically falls back to `POST /api/tts`, which synthesizes natural Inworld Flash MP3 audio on Vercel's backend without exposing your API key.
+
+---
+
+### How to Deploy on Vercel (2 Minutes)
+1. Go to **`https://vercel.com/new`** and sign in with GitHub.
+2. Click **Import** next to **`vedavyas1235/Filesure-THP`**.
+3. Expand **Environment Variables** and add:
+   - `OPENROUTER_API_KEY` = your OpenRouter API key (from your local [.env](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/.env))
+   - `OPENROUTER_MODEL` = `nvidia/nemotron-3.5-super-vl:free`
+   - `OPENROUTER_TTS_MODEL` = `inworld/inworld-tts-2-flash-realtime:free`
+4. Click **Deploy** — Vercel will build and give you a public live URL (`https://filesure-thp.vercel.app` or similar) that works for anyone without signing in, including both the storyboard and the AI/Voice assistant.
+
+---
+
+## User
+
+<USER_REQUEST>
+list down the features it has (total features for explaining and all). I just need to note down the features so list it down.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-26T18:48:39+05:30.
+
+The user's current state is as follows:
+Active Document: user is viewing tab agent-tab-1 (http://127.0.0.1:4173/, "Company Story — FileSure Corporate Intelligence") (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant
+
+Here is a clean, complete list of all implemented features so you can jot down your own talking points:
+
+### 1. 1-Minute Executive Brief
+- **Dynamic plain-English headline & summary** (incorporation date, founders with Oxford-comma formatting, revenue/profit growth multiple, equity raised, and active data issues detected).
+- **Governance summary card**: Incorporation date and current board of directors (reflecting director exits and joins).
+- **4 KPI cards** (`2×2` on mobile, `4×1` on desktop):
+  - Latest Revenue + YoY % growth
+  - Latest Net Profit / Loss + profit margin %
+  - Capital & Debt (initial capital + fresh equity raised + loan status badge)
+  - Data Integrity Audit count (`critical` / `warning` / `info`) with anchor jump to `#audit`
+
+### 2. Financial Performance & Interactive Chart
+- **Normalized multi-unit currency engine**: Converts `rupees`, `lakhs`, and `crores` consistently using Indian `en-IN` numbering.
+- **Header Unit Switcher**: Live toggle between **`Auto`**, **`Cr`** (Crores), and **`Lakhs`**.
+- **Two chart focus modes**: **`Revenue & Profit`** vs **`Profit / Loss Focus`** (zooms into profit/loss so early losses aren't dwarfed by later revenue).
+- **Dynamic Unit-Fix Toggle**: Detects probable unit typos (e.g., `FY 2023–24` filed as `8.91 lakhs` instead of `crores`) and lets you switch live between **Normalized** and **Raw As-Filed** values across the chart, KPIs, table, and timeline.
+- **Explicit missing-year gap slot**: Renders missing financial years (e.g., `FY 2020–21`) as a hatched `MISSING` bar instead of hiding the gap.
+- **Hover/tap year inspector**: Click or hover any year bar to inspect Revenue, Profit/Loss, Margin %, YoY %, and Revised/Unit-Fix tags.
+- **Horizontal scroll + mouse-wheel panning + Enlarge modal**: Charts with > 12 years stay full-sized inside a scrollable container, pan left/right directly with mouse-wheel scroll on hover, and expand to a full-monitor modal via **`Enlarge`**.
+- **Responsive financial breakdown**: Full table on desktop (`md+`), stacked cards on mobile.
+
+### 3. Year-by-Year Company Story Timeline
+- **Chronological Indian Financial Year (Apr–Mar) chapters**: Combines accounts, incorporations, share allotments, loans, annual returns, and board transitions (`Arvind Rao` → `Farah Khan`) into plain-English stories.
+- **Expandable filings per year** (`View N filings`): Inspect the exact filings inside any year.
+- **Pagination for long datasets**: Shows 12 chapters initially with a **`Show N more financial years`** button.
+
+### 4. Data Integrity Audit ("Data Detective")
+Automatically detects and explains **what was found**, **why it matters**, and **how it was handled** with severity filters (`All`, `Critical`, `Warnings`, `Notes`):
+- **Mixed monetary units** (`rupees`, `lakhs`, `crores`)
+- **Probable unit mislabeling** (`S1239` in FY 2023–24) with dynamically computed neighbor margins
+- **Mixed date formats** (`DD/MM/YYYY` like `29/10/2019` alongside ISO `YYYY-MM-DD`)
+- **Duplicate filings** (`S1081` deduplicated so FY 2018–19 isn't double-counted)
+- **Revised accounts superseding originals** (`S1171` superseding `S1166`, showing exact deltas)
+- **Missing financial years & incomplete annual returns** (`FY 2020–21` gap + shareholder count jumps)
+- **Loan chronology conflict + reconciliation banner** (`S1190` repayment dated `2019-06-30` before `S1102` registration on `2020-01-20` → marked `Disputed / Unverified`)
+- **Out-of-order JSON array entries** (sorted deterministically by parsed date)
+- **Malformed/incomplete records** (quarantined without crashing)
+
+### 5. Complete Filing Ledger
+- **Search bar**: Filter by filing ID, form type, year, director, lender, or note.
+- **Status filter**: **`All`**, **`Clean`**, **`Flagged`** (shows `ACTIVE`, `DUPLICATE`, `SUPERSEDED`, `FLAGGED`, `INVALID`, plus `UNIT FIX` badge).
+- **Year/date sort toggle**: **`Oldest First ↑` / `Latest First ↓`**.
+- **Pagination (`Load more`)** + mobile card view.
+
+### 6. Custom Input & Edge-Case Resilience (`Test JSON`)
+- **Slide-over JSON tester**: Paste raw JSON or upload any `.json` file.
+- **1-click test presets**: `Tarangini (Default)`, `Empty Input`, `0 Filings Array`, `Wrong: Syntax Error` (reports exact line & column), `Wrong: Array Root`, and `Very Long (13 yrs, 40+ rows)`.
+- **Defensive parser**: Handles stringified numbers (`"612.4"`), `null` units/profits, unknown form names, single-year/zero-revenue companies (no `Infinity`/`NaN`), long names/notes, and hides inactive nav/unit/assistant controls during error or empty states.
+
+### 7. Grounded AI & Voice Assistant (`Ask FileSure`)
+- **Company-grounded Q&A**: Dynamically built system prompt containing the active company's financials, milestones, filings, and audit findings (clears automatically if you switch companies).
+- **Clean formatting**: Renders Markdown tables as aligned HTML tables, plus headings, bullets, and inline formatting.
+- **Autonomous Hands-Free Voice Mode**:
+  - Continuous voice loop (`Listening → Replying → Speaking → Auto-listening`) with **Interrupt/Stop** control.
+  - **Minimizable compact pill**: Stays active while you browse charts/timeline, displaying a small pop-up caption bubble while speaking or transcribing.
+  - **Secure backend proxy**: Local Vite HTTP/WebSocket proxy (`server/openrouterProxy.mjs`) + Vercel Serverless Functions (`api/chat.js`, `api/tts.js`) keep `OPENROUTER_API_KEY` out of browser JavaScript.
+
+### 8. Responsive Mobile & Desktop Polish
+- Single responsive layout (`max-w-5xl` for compact datasets, expanding dynamically up to `max-w-[1440px]` for large multi-decade datasets).
+- Mobile adaptations (`2×2` KPI grid, `2×2` audit filter pills, compact header, stacked cards, and bottom clearance above the floating assistant button).
+- **16 passing Vitest unit tests** covering parsing, all planted data anomalies, grounding, and edge cases.
+
+---
+
+## Assistant
+
+The previous background preview server on `http://127.0.0.1:4173/` stopped during a system restart, and I didn't restart it automatically since unsandboxed execution was declined.
+
+Whenever you want to view or record the app locally, run inside [filesure-company-story](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story):
+
+```powershell
+npm.cmd run preview -- --port 4173 --host 127.0.0.1
+```
+
+(or `npm.cmd run dev`). All project files and your `https://github.com/vedavyas1235/Filesure-THP` repository are already saved and up to date.
+
+---
+
+## User
+
+<USER_REQUEST>
+Now let's jump into the learning part. In the so-called problems hidden in the data and how we handle them, explain each data point and how you handled it. Think of me as a beginner who doesn't know anything, and explain how you handled what we found for critical warnings and notes. Give me a list in detail with a simpler explanation. The question is: it was a warning for the dataset, right? How we handled it is from your perspective or from the so-called app's perspective. 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-27T11:33:48+05:30.
+
+The user's current state is as follows:
+Active Document: user is viewing tab agent-tab-1 (http://127.0.0.1:4173/, "") (LANGUAGE_UNSPECIFIED)
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Gemini Hydrogen (High) to Gemini Hydrogen (Medium). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>
+
+---
+
+## Assistant
+
+### First: Whose perspective is "How we handled it"?
+
+It’s **both**, working together:
+- **The warning** is about a **flaw inside the raw dataset** (`filings.json`)—something messy, missing, or contradictory in the company's records.
+- **"How we handled it"** is **the rule we designed and built into the app** ([filingsParser.ts](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/src/utils/filingsParser.ts)) to deal with that flaw safely—without crashing, without double-counting, and without silently hiding the truth from the reader.
+
+In your video, you can explain it simply as: *"Here is the trap FileSure put in the data, here is what goes wrong if you ignore it, and here is the rule our app uses to handle it."*
+
+---
+
+### All 9 Problems Found in `filings.json` (Explained Simply)
+
+#### 1. CRITICAL (2) — *Major traps that would completely mislead a business owner*
+
+1. **Probable Unit Typo in FY 2023–24 (`S1239`)**
+   - **What was in the data**: Look at the revenue around that year:
+     - FY 2022–23: `₹6.38 Cr` (`₹638 L`)
+     - **FY 2023–24 (`S1239`)**: `8.91` with unit **`"lakhs"`** (`₹8.91 L` revenue, `₹0.77 L` profit)
+     - FY 2024–25: `₹1,124.60 L` (`₹11.25 Cr`)
+   - **Why it’s a trap**: If you read `S1239` literally, it looks like the company’s sales crashed by **98.6%** in one year and then jumped **126×** the next year—even though its profit margin stayed almost identical (~`8.6%`, right between `8.5%` and `9.1%`). Whoever typed the filing clearly meant **`crores`** (`₹8.91 Cr`), not `lakhs`.
+   - **How the app handles it**: Our detector spots any single-year >90% drop that immediately rebounds >10× while `unit === "lakhs"`. It **normalizes FY 2023–24 to `₹8.91 Cr`** by default so the story makes sense, marks `S1239` as **`FLAGGED` + `UNIT FIX`**, and gives the user a **1-click toggle** (`FY 2023-24 Unit Fix: ON / OFF`) so a CA can still inspect the raw as-filed number (`₹8.91 L`) anytime.
+
+2. **Loan Repaid Before It Was Taken (`S1102` vs `S1190`)**
+   - **What was in the data**:
+     - `S1102` (`Loan registered`, Sample Bank, ₹1.20 Cr): filed **`2020-01-20`**
+     - `S1190` (`Loan repaid`, Sample Bank, ₹1.20 Cr): filed **`2019-06-30`**
+   - **Why it’s a trap**: That says the company paid back the ₹1.20 Cr loan **7 months before it borrowed the money**—which is impossible. Even more interesting: the ID `S1190` sits right between `S1171` (Dec 2022) and `S1204` (Oct 2023), so `2019` was likely a filing date typo (e.g., meant `2023-06-30`).
+   - **How the app handles it**: We **never guess a fake date** (you shouldn't alter official legal dates without proof). Instead, the app preserves the raw date, flags `S1190`, and marks the Sample Bank loan as **`Date Conflict — Unverified`** so a lawyer or CA knows to check the actual MCA charge document.
+
+---
+
+#### 2. WARNINGS (3) — *Data quality issues that break charts or double-count numbers*
+
+3. **Mixed Date Formats (`S1081`)**
+   - **What was in the data**: Every other filing uses `YYYY-MM-DD` (like `"2019-10-29"`), but one `S1081` row uses `DD/MM/YYYY` (`"29/10/2019"`).
+   - **Why it’s a trap**: Standard JavaScript (`new Date("29/10/2019")`) fails with `Invalid Date` because it expects `MM/DD/YYYY`, causing that year to vanish or break sorting.
+   - **How the app handles it**: Our date parser explicitly checks and validates both `YYYY-MM-DD` and `DD/MM/YYYY` (even rejecting fake dates like Feb 30), converting everything cleanly to ISO `YYYY-MM-DD`.
+
+4. **Duplicate Filing (`S1081` appears twice)**
+   - **What was in the data**: There are **two** `S1081` entries for FY 2018–19 with the exact same revenue (`214.7 L`), exact same profit (`18.2 L`), and exact same date (Oct 29, 2019)—just written once as `"29/10/2019"` and once as `"2019-10-29"`.
+   - **Why it’s a trap**: A naive app adds both rows together and doubles FY 2018–19 revenue, or plots 2018–19 twice.
+   - **How the app handles it**: After normalizing dates, the app compares `(ID + form + year + date + numbers)`, keeps the clean ISO copy as **`ACTIVE`**, and marks the second copy as **`DUPLICATE`**—excluding it from totals while keeping it visible in the ledger for transparency.
+
+5. **Missing Financial Year (`FY 2020–21` Accounts)**
+   - **What was in the data**: We have Accounts for `2019–20` and `2021–22`, but **zero Accounts filings for `FY 2020–21`** (even though two director changes happened in Dec 2020 during that year).
+   - **Why it’s a trap**: If a chart just plots the years that exist, it draws a straight line from `2019–20` to `2021–22` and hides the fact that an entire year of financial data is missing.
+   - **How the app handles it**: The app builds a **continuous year-by-year axis** from the first year to the last year, inserts a striped **`MISSING`** slot on the chart for `FY 2020–21`, and creates a timeline chapter showing the Dec 2020 board change while clearly stating that financial accounts are missing.
+
+---
+
+#### 3. NOTES / INFO (4) — *Structural quirks we cleaned quietly so the story reads smoothly*
+
+6. **Filings Are Out of Order in the JSON**
+   - **What was in the data**: In the raw file, `S1129` (`2021-01-12`) appears *before* `S1130`/`S1131` (`2020-12-02`), and `S1190` (`2019-06-30`) appears after `S1171` (`2022-12-15`).
+   - **How the app handles it**: Instead of trusting the order of lines in the JSON file, the app **sorts every event by its parsed date** and maps it to the correct Indian Financial Year (April–March).
+
+7. **Mixed Money Units (`rupees`, `lakhs`, `crores`)**
+   - **What was in the data**: FY 2016–17 is in `rupees` (`1840000`), FY 2017–18 to 2021–22 are in `lakhs` (`96.4`), and FY 2022–23 is in `crores` (`6.38`).
+   - **Why it’s a trap**: If you plot raw numbers directly, `6.38` looks much smaller than `96.4`, making a growing company look like it shrank!
+   - **How the app handles it**: Converts every single figure internally into **INR Lakhs** before doing any math or charting, and gives the user an **`Auto / Cr / Lakhs`** switcher in the header.
+
+8. **Revised Accounts Replacing an Earlier Filing (`S1166` → `S1171` for FY 2021–22)**
+   - **What was in the data**: Two *different* Accounts filings exist for FY 2021–22:
+     - `S1166` (Oct 2022): `402.9 L` revenue, `31.5 L` profit
+     - `S1171` (Dec 2022, `"note": "Revised"`): `412.9 L` revenue, `29.8 L` profit
+   - **How the app handles it**: Unlike `S1081` (an exact duplicate), this is a **restatement**. The app picks `S1171` (`Revised` + newer date) as the official number, marks `S1166` as **`SUPERSEDED`**, and reports the exact adjustment (`+₹10.00 L` revenue, `-₹1.70 L` profit).
+
+9. **Incomplete Annual Return History (Shareholder Gap)**
+   - **What was in the data**: Annual returns (which record shareholder counts) are only present for `2016–17` (2), `2017–18` (2), and `2022–23` (5)—missing for 6 out of 9 years.
+   - **How the app handles it**: Instead of guessing when the 3 new shareholders joined, the app only states shareholder counts for the years verified by an Annual Return filing and logs a note about the missing years.
+
+---
+
+## User
+
+<USER_REQUEST>
+I want you to update the README file in detail about the answers: what I have built, etc. In detailed answers ### 1. What I Built
+- **1-Minute Brief & 4 KPI Cards**: Revenue, Net Profit, Capital & Debt, and Audit count at a glance.
+- **Revenue & Profit Chart**: Indian ₹ (Auto / Cr / Lakhs), Profit Focus, dynamic Unit Fix toggle, hover wheel-scroll, and Enlarge modal.
+- **Timeline & Data Audit**: Year-by-year story (FY 2020-21 gap, board change) + Critical/Warning/Note cards explaining every fix.
+- **Filing Ledger & Test JSON**: Search, Clean/Flagged filter, Latest-First sort, and Empty / Wrong / Very Long presets.
+- **Ask FileSure**: Grounded AI Q&A with clean tables and hands-free minimizable Voice Mode.
+
+### 2. How the Parts Connect (Trace 1 Example)
+- **Single pipeline**: Raw JSON → `filingsParser.ts` cleans dates/units & detects issues → feeds Brief, Chart, Timeline, Audit, Ledger, and AI.
+- **Trace `S1239`**: Filed as `8.91 lakhs` between `₹6.38 Cr` and `₹11.25 Cr` → normalized to `₹8.91 Cr`, flagged `UNIT FIX` in Ledger, toggleable on Chart.
+- **Checks**: 16 Vitest unit tests + Test JSON presets catch bad syntax, `null`/string numbers, 0 revenue, and missing arrays without crashing.
+
+### 3. Decisions Made
+- **Code over AI for core math**: Brief, charts, and audit math run deterministically in JS (instant, zero hallucination); AI is only for follow-up Q&A.
+- **Flag, don't guess**: Gave a live toggle for `S1239` (`Unit Fix`) and left `S1190` loan repayment (`2019-06-30` vs `2020-01-20`) as `Disputed` instead of inventing a date.
+- **One responsive UI + Vercel proxy**: Avoided separate mobile codebases; used Vercel serverless routes (`/api/chat`, `/api/tts`) so keys never touch browser JS.
+
+### 4. How I Steered the AI
+- **Benchmarked models first**: Measured thinking ON (`13.3s`) vs OFF (`3.8s`) and Inworld Flash WS (`~419ms` warm) vs HeyGen (`~4s`) before choosing.
+- **Removed clutter**: Stripped raw model names, thinking pills, and API key UI; turned Voice Mode into a tiny floating pill when minimized.
+- **Fixed mobile & scaling**: Kept compact `max-w-5xl` for small JSONs, expanded dynamically to `max-w-[1440px]` for 34-year data, and turned mobile KPIs/Audit filters into `2×2` grids.
+
+### 5. What AI Got Wrong & How I Fixed It
+- **Hardcoded Tarangini leaks**: Testing a 34-year JSON (`Kaveri`) exposed hardcoded `FY 2020-21`, `S1171`, `5×` headlines, and `509.9999L` floats → made all text dynamic + added float rounding & regression tests.
+- **34-year chart squishing**: Wide SVG shrank to fit instead of scrolling → kept full bar widths, added hover wheel-scroll, and added the Enlarge modal.
+- **Chat & edge cases**: Markdown tables showed raw `|` pipes and stringified numbers (`"612.4"`) failed → added an HTML table parser and `toFiniteNumber()` coercion. 
+
+
+ Keeping the other things as it is, just update. 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-27T17:01:25+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
+## Assistant
+
+Updated [README.md](file:///d:/Sonu/WORKSHOPS/JOB%20TOOLS%20BUILDS/filesure-company-story/README.md) with all five detailed sections (**Project Architecture & Walkthrough Notes**: *1. What I Built*, *2. How the Parts Connect (Trace 1 Example)*, *3. Decisions Made*, *4. How I Steered the AI*, and *5. What AI Got Wrong & How I Fixed It*), while keeping all existing sections untouched.
+
+Let me know if you'd like me to refresh `ai-chats/ai-chat.md` and push this README update to `https://github.com/vedavyas1235/Filesure-THP` as well.
+
+---
+
+## User
+
+<USER_REQUEST>
+You updated the readme but haven't deployed in GitHub, right? 
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-12-27T17:02:48+05:30.
+</ADDITIONAL_METADATA>
+
+---
+
